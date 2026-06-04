@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.wav
+*.bin
+recebidos/
+img_teste.jpg
+img_20k.jpg
+teste.txt
+.env
