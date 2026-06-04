@@ -140,9 +140,8 @@ def encode(data: bytes) -> np.ndarray:
     return np.concatenate(parts).astype(np.float32)
 
 
-# ------------------------- FFT-based power (substitui Goertzel, 10-50x mais rapido) -------------------------
+# ------------------------- deteccao de frequencia -------------------------
 
-# bins pre-calculados pra cada frequencia (fixos enquanto SYMBOL_LEN nao muda)
 _BAND_BINS  = [[round(f * SYMBOL_LEN / SAMPLE_RATE) for f in band] for band in BANDS]
 _SYNC_BIN   = round(SYNC_FREQ * SYMBOL_LEN / SAMPLE_RATE)
 _REF_BINS   = [_BAND_BINS[0][0], _BAND_BINS[1][4], _BAND_BINS[2][0], _BAND_BINS[3][4]]
@@ -154,7 +153,7 @@ def _fft_mag_sq(samples):
 
 
 def _goertzel_power(samples, freq):
-    """Compatibilidade: potencia numa freq via FFT bin."""
+    """Potencia numa frequencia especifica."""
     mag_sq = _fft_mag_sq(np.asarray(samples))
     k = round(freq * len(samples) / SAMPLE_RATE)
     k = min(k, len(mag_sq) - 1)
@@ -162,7 +161,6 @@ def _goertzel_power(samples, freq):
 
 
 def _detect_symbol(samples):
-    """Detecta simbolo em todas as bandas com UMA FFT."""
     mag_sq = _fft_mag_sq(samples)
     return tuple(int(np.argmax(mag_sq[bins])) for bins in _BAND_BINS)
 
